@@ -343,6 +343,11 @@ class _RecordingCall(functools.partial):
     the real parameter types and skip that validation entirely.
     """
 
+    _calls: list[ToolCall]
+    _tool_name: str
+    __name__: str
+    __qualname__: str
+
     def __call__(self, /, **kwargs: Any) -> Any:
         try:
             result = super().__call__(**kwargs)
@@ -566,15 +571,17 @@ class Agent:
                 return ModelResponse(parts=[TextPart(turn)])
             return ModelResponse(parts=[ToolCallPart(tool_name=n, args=a) for n, a in turn])
 
+        capabilities: list[Any] = [
+            Skills(_SKILLS_DIR, include=["design-protocol"]),
+            _files_capability(),
+        ]
+        output_type: Any = DesignSpec | str
         pai_agent = PydanticAgent(
             self._model(adapter),
             tools=pai_tools,
-            output_type=DesignSpec | str,
+            output_type=output_type,
             system_prompt=_PROMPT,
-            capabilities=[
-                Skills(_SKILLS_DIR, include=["design-protocol"]),
-                _files_capability(),
-            ],
+            capabilities=capabilities,
         )
         started = time.perf_counter()
         try:

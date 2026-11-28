@@ -109,6 +109,14 @@ def _web(args: argparse.Namespace) -> int:
     return 0
 
 
+def _mcp(args: argparse.Namespace) -> int:
+    del args
+    from peer_agent.mcp import server
+
+    server.run()
+    return 0
+
+
 def _eval(args: argparse.Namespace) -> int:
     from peer_agent.evals import check_regression, load_suite, run_suite
 
@@ -308,6 +316,9 @@ def _add_run_commands(sub: Any) -> None:
     demo = sub.add_parser("demo", help="Show a replay, the toolbox, and the harness gate.")
     demo.add_argument("--live", action="store_true")
     demo.set_defaults(fn=_demo)
+
+    mcp = sub.add_parser("mcp", help="Run the MCP stdio server.")
+    mcp.set_defaults(fn=_mcp)
 
 
 def _add_eval_commands(sub: Any) -> None:

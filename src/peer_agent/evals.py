@@ -389,12 +389,6 @@ def _matrix(
     return [[found[(case_id, trial)] for trial in range(trials)] for case_id in case_ids]
 
 
-def _mean(values: list[float]) -> float | None:
-    if not values or any(value is None for value in values):
-        return None
-    return float(sum(values)) / len(values)
-
-
 def _by_flaw(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     """Trial 0 only, so `n` is the number of cases and the Wilson interval matches it."""
     trial0 = [row for row in rows if row["trial"] == 0]
@@ -451,7 +445,7 @@ def _summarize(  # noqa: PLR0913, PLR0917
         },
         "cost_usd": {
             "total": total_cost,
-            "per_case_mean": None if not costs else total_cost / len(costs),
+            "per_case_mean": None if total_cost is None else total_cost / len(costs),
             "missing_rows": missing_usage,
         },  # noqa: E501
         "latency_s": {

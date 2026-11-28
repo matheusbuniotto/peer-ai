@@ -7,7 +7,7 @@ from pathlib import Path
 
 import jsonschema
 
-from peer_agent.evals import load_suite, run_suite
+from peer_agent.evals import _summarize, load_suite, run_suite
 
 REPLAY = "fixtures/recorded.jsonl"
 
@@ -39,3 +39,60 @@ def test_a_replay_validates_and_does_not_invent_a_cost(tmp_path):
         rows = [row for row in payload["cases"] if row["variant"] == label]
         misses = sum(not row["correct"] for row in rows)
         assert sum(variant["errors"].values()) == misses
+
+
+def _row(
+    case_id: str,
+    *,
+    cost_usd: float | None,
+    input_tokens: int | None,
+    output_tokens: int | None,
+    correct: bool = True,
+    error: str | None = None,
+) -> dict:
+    return {
+        "id": case_id,
+        "flaw": "srm",
+        "truth": "INVALID",
+        "variant": "m (tools)",
+        "model": "m",
+        "trial": 0,
+        "verdict": "INVALID" if correct else None,
+        "correct": correct,
+        "error": error,
+        "srm_checked_before_lift": True,
+        "latency_s": 1.0,
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "cost_usd": cost_usd,
+    }
+
+
+def test_cost_per_case_mean_ignores_null_cost_failed_rows():
+    rows = [
+        _row("c1", cost_usd=0.02, input_tokens=100, output_tokens=50),
+        _row("c2", cost_usd=0.04, input_tokens=200, output_tokens=100),
+        _row(
+            "c3",
+            cost_usd=None,
+            input_tokens=None,
+            output_tokens=None,
+            correct=False,
+            error="crashed",
+        ),
+    ]
+    summary = _summarize(rows, ["c1", "c2", "c3"], 1, "m (tools)", "m", True)
+    assert summary["cost_usd"]["total"] == 0.06
+    assert summary["cost_usd"]["per_case_mean"] == 0.03
+    assert summary["cost_usd"]["missing_rows"] == 1
+
+
+def test_cost_per_case_mean_is_none_when_no_rows_have_cost():
+    rows = [
+        _row("c1", cost_usd=None, input_tokens=None, output_tokens=None),
+        _row("c2", cost_usd=None, input_tokens=None, output_tokens=None),
+    ]
+    summary = _summarize(rows, ["c1", "c2"], 1, "m (tools)", "m", True)
+    assert summary["cost_usd"]["total"] is None
+    assert summary["cost_usd"]["per_case_mean"] is None
+    assert summary["cost_usd"]["missing_rows"] == 2

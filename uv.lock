@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.14"
 resolution-markers = [
     "sys_platform == 'win32'",
@@ -1248,6 +1248,7 @@ dependencies = [
     { name = "pyyaml" },
     { name = "scipy" },
     { name = "tea-tasting" },
+    { name = "uvicorn" },
 ]
 
 [package.optional-dependencies]
@@ -1278,6 +1279,7 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "scipy", specifier = ">=1.14" },
     { name = "tea-tasting", specifier = ">=0.9" },
+    { name = "uvicorn", specifier = ">=0.30" },
 ]
 provides-extras = ["braintrust"]
 
