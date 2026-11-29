@@ -39,7 +39,7 @@ from scipy import stats as sps
 from peer_agent import stats
 from peer_agent.design import power_analysis, simulate_design
 from peer_agent.sim import NOVELTY, PEEKING, SIMPSON, make_case
-from peer_agent.types import BY_SESSION, BY_USER, DesignSpec, Verdict
+from peer_agent.types import BY_SESSION, BY_USER, DesignSpec, Guardrail, Verdict
 
 # --------------------------------------------------------------------------- #
 # The statistics are calibrated, not just plausible
@@ -143,7 +143,7 @@ _BASE_SPEC = DesignSpec(
     n_per_arm=18_000,
     unit=BY_USER,
     metric="purchase_rate",
-    guardrails=("latency_p95",),
+    guardrails=(Guardrail("latency_p95"),),
     if_flat="keep the current flow",
 )
 

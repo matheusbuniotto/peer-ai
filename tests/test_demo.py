@@ -13,4 +13,5 @@ def test_demo_prints_the_harness_sections(capsys):
     assert "scan_segments: SegmentScanResult" in out
     assert out.count("| Variant |") == 1
     assert "regression gate: OK" in out
-    assert "open http://127.0.0.1:8000 with peer web" in out
+    assert "python -m http.server -d web 8000" in out
+    assert "uv run peer web" in out

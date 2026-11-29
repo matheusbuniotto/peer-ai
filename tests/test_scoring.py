@@ -56,8 +56,8 @@ def test_pass_at_k_rejects_an_empty_matrix():
 
 
 def test_pass_at_k_and_pass_hat_k():
-    assert pass_at_k([[1, 0, 0], [0, 0, 0]]) == 0.5
-    assert pass_hat_k([[1, 1, 1], [1, 0, 1]]) == 0.5
+    assert pass_at_k([[True, False, False], [False, False, False]]) == 0.5
+    assert pass_hat_k([[True, True, True], [True, False, True]]) == 0.5
     assert pass_at_k(np.array([True, False])) == 0.5
 
 

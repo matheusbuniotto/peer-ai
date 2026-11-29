@@ -25,7 +25,8 @@ def run_demo(*, live: bool = False) -> int:
     _latest()
     if live:
         _live_review()
-    print("open http://127.0.0.1:8000 with peer web")
+    print("browse the offline eval report: python -m http.server -d web 8000")
+    print("interactive browser chat (needs LLM_API_KEY): uv run peer web")
     return code
 
 
