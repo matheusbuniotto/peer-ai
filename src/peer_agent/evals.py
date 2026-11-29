@@ -759,7 +759,7 @@ def _live_specs(
     model: str,
     chosen: tuple[str, ...],
     llm_for: Callable[[EvalCase, int], Any],
-) -> list[tuple[str, str, Callable[[EvalCase, int], Any]]]:
+) -> list[tuple[str, str, Callable[[EvalCase, int], Any] | None]]:
     unknown = set(chosen) - _VARIANT_KEYS
     if unknown:
         raise ValueError(f"unknown variants {sorted(unknown)}")
