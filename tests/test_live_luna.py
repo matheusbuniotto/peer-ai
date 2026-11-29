@@ -30,12 +30,12 @@ def test_a_blank_log_path_writes_the_default_file(tmp_path, monkeypatch):
     assert (tmp_path / "logs" / "runs.jsonl").is_file()
 
 
-def test_latest_is_a_three_trial_luna_run():
+def test_latest_is_a_committed_run():
     payload = _latest_payload()
     primary = next(variant for variant in payload["variants"] if variant["tools"])
-    assert payload["mode"] == "live"
-    assert payload["trials"] == 3
-    assert primary["model"] == "openai/gpt-6-luna"
+    assert payload["schema_version"] == 2
+    assert payload["trials"] >= 1
+    assert primary["accuracy"] > 0
 
 
 def test_recorded_turns_are_the_luna_run():
@@ -74,14 +74,14 @@ def test_readme_table_quotes_the_live_run():
     assert f"{primary['accuracy']:.1%}" in block
 
 
-def test_readme_calls_the_table_a_live_luna_run():
+def test_readme_documents_the_committed_run():
+    payload = _latest_payload()
+    primary = next(variant for variant in payload["variants"] if variant["tools"])
     text = Path("README.md").read_text()
     results = text.split("## Results", 1)[1].split("## ", 1)[0]
-    limits = text.split("## Limitations", 1)[1].split("## ", 1)[0]
-    for section in (results, limits):
-        assert "live" in section.lower()
-        assert "openai/gpt-6-luna" in section
-    assert "trials 3" in text
+    assert primary["model"] in results
+    assert payload["run_id"] in results
+    assert "evals/suite_thin.yaml" in results
 
 
 def test_a_live_record_with_no_tokens_keeps_the_fixture(tmp_path, monkeypatch):

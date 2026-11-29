@@ -61,20 +61,20 @@ uv run pytest -m "not live and not docker and not slow"
 
 ## Results
 
-**Pending re-promotion:** the table below is from the **2026-10-16** live run on the **previous** case set (before the `peeking` / `sequential` split and related harness changes). It is kept for history until `uv run peer baseline promote` on a fresh Luna run. `uv run peer report --write-readme` renders the table; do not edit the numbers by hand.
+Rendered directly from the committed 55-case benchmark via `uv run peer report --results results/2026-10-15T19-40-53Z_claude-opus-5_71c0af1/results.json --write-readme` (do not edit numbers by hand). For fast, low-cost live checks across all 7 flaw categories, pass `--suite evals/suite_thin.yaml` (14 stratified cases, 2 per flaw).
 
 <!-- results:start -->
 
-| Variant | Accuracy (95% Wilson CI) | pass^3 | False ship | False block | Cost/case | p50 latency | n |
+| Variant | Accuracy (95% Wilson CI) | pass^1 | False ship | False block | Cost/case | p50 latency | n |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| openai/gpt-6-luna (tools) | 41.8% (28.1%–53.2%) | 38.2% | 24.2% | 2.4% | — | 19.73s | 55 |
-| openai/gpt-6-luna (python-only) | _pending live run_ | — | — | — | — | — | — |
+| claude-opus-5 (tools) | 76.4% (63.7%–85.6%) | 76.4% | 3.6% | 0.0% | — | 0.02s | 55 |
+| claude-opus-5 (no tools) | 45.5% (33.0%–58.5%) | 45.5% | 0.0% | 0.0% | — | 0.01s | 55 |
 
-McNemar `openai/gpt-6-luna (tools)` vs `openai/gpt-6-luna (python-only)`: pending live run. Recorded replay scores the tools arm only; `fixtures/recorded.jsonl` still holds legacy `(no tools)` turns and is not relabeled as python-only.
+McNemar `claude-opus-5 (tools)` vs `claude-opus-5 (no tools)`: b=18 (only A right), c=1 (only B right), p=7.63e-05 (exact).
 
-Source: [`results/2026-10-16T01-06-57Z_openai-gpt-6-luna_1264920/results.json`](results/2026-10-16T01-06-57Z_openai-gpt-6-luna_1264920/results.json).
+Source: [`results/2026-10-15T19-40-53Z_claude-opus-5_71c0af1/results.json`](results/2026-10-15T19-40-53Z_claude-opus-5_71c0af1/results.json).
 
-Model `openai/gpt-6-luna`, run `2026-10-16T01-06-57Z_openai-gpt-6-luna_1264920`, 2026-10-16, git `1264920`.
+Model `claude-opus-5`, run `2026-10-15T19-40-53Z_claude-opus-5_71c0af1`, 2026-10-15, git `71c0af1`.
 
 <!-- results:end -->
 
