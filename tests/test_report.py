@@ -23,8 +23,8 @@ def test_readme_table_is_fresh():
     assert payload["run_id"] in block
     assert f"{primary['accuracy']:.1%}" in block
     assert f"pass^{k}" in block
-    assert "python-only" in block
-    assert "pending" in block.lower()
+    for variant in payload["variants"]:
+        assert variant["label"] in block
 
 
 def test_pending_variant_rows_are_not_scored():
