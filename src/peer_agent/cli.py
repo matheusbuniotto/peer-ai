@@ -120,7 +120,7 @@ def _mcp(args: argparse.Namespace) -> int:
 def _eval(args: argparse.Namespace) -> int:
     from peer_agent.evals import check_regression, load_suite, run_suite
 
-    suite = load_suite()
+    suite = load_suite(args.suite)
     partial = Path(f"{args.record}.partial") if args.record else None
     try:
         report = run_suite(
@@ -133,6 +133,7 @@ def _eval(args: argparse.Namespace) -> int:
             concurrency=args.concurrency,
             record=partial,
             nest=bool(args.out),
+            suite_path=args.suite,
         )
     except Exception:
         if partial is not None:
@@ -323,6 +324,11 @@ def _add_run_commands(sub: Any) -> None:
 
 def _add_eval_commands(sub: Any) -> None:
     eval_p = sub.add_parser("eval", help="Run the suite and print accuracy.")
+    eval_p.add_argument(
+        "--suite",
+        default="evals/suite.yaml",
+        help="Path to eval suite YAML (use evals/suite_thin.yaml for 14-case smoke runs).",
+    )
     eval_p.add_argument("--replay", default="fixtures/recorded.jsonl")
     eval_p.add_argument("--model", help="Run against a real model instead of replaying.")
     eval_p.add_argument("--trials", type=int, default=1)
